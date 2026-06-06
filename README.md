@@ -1,48 +1,46 @@
-## 1.6 - Basics of JSX: Writing Markup with JSX
+## 1.7 - JavaScript in JSX with Curly Braces
 
-In this lesson, I learned the basics of JSX and how it is used to create user interfaces in React.
+In this lesson, I learned how to use JavaScript inside JSX using curly braces `{}`.
 
 ### 🧠 What I Learned
 
-- What JSX is
-- Why React uses JSX
-- Differences between JSX and HTML
-- How to display information using JSX
-- How to write markup inside React components
+- How to write JavaScript expressions inside JSX
+- How to display dynamic data
+- How to use variables in JSX
+- How to combine JavaScript and HTML-like markup
 
 ### 📦 Key Concepts
 
-#### What is JSX?
+#### Curly Braces `{}`
 
-JSX stands for JavaScript XML.
+In React, curly braces allow us to insert JavaScript expressions directly into JSX.
 
-It allows us to write HTML-like code inside JavaScript, making React components easier to read and write.
+Examples:
 
-#### JSX vs HTML
+- Variables
+- Strings
+- Numbers
+- Mathematical calculations
+- Function results
 
-JSX looks similar to HTML, but there are some differences:
+### 💻 Using Dynamic Data
 
-- Use `className` instead of `class`
-- Use `camelCase` for attributes
-- JSX must return a single parent element
+With curly braces, React components can display dynamic information instead of hard-coded values.
 
-### 💻 Displaying Information
+Examples:
 
-JSX allows us to display dynamic data using curly braces `{}`.
+- User names
+- Product prices
+- Current date
+- Calculated values
 
-Example:
+### 🚀 Benefits
 
-- Show text
-- Show variables
-- Show JavaScript expressions
-
-### 🚀 Benefits of JSX
-
-- Easy to read
-- Easy to write UI
-- Supports dynamic content
-- Combines JavaScript and markup together
+- Makes UI dynamic
+- Displays real-time data
+- Reduces hard-coded content
+- Connects JavaScript with JSX easily
 
 ### 📌 Summary
 
-JSX is a special syntax used in React to write user interfaces. It looks like HTML but provides the power of JavaScript, making it easier to build dynamic and interactive applications.
+Curly braces `{}` are used to write JavaScript expressions inside JSX. They help React components display dynamic and changing data, making applications more interactive and powerful.
