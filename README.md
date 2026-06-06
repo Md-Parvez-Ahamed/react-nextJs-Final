@@ -1,29 +1,35 @@
-## 1.4 - Basics of React Components
+## 1.5 - Importing & Exporting Components
 
-In this lesson, I learned about **React Components** and how they are used to build React applications.
-
-A React application is made by combining many small components together. Each component is a reusable part of the UI.
+In this lesson, I learned how to import and export React components.
 
 ### 🧠 What I Learned
 
-- What React components are
-- How to create a simple component
-- How components are used in a React app
-- Rules of writing components in React
+- How to create components in separate files
+- How to export a component
+- How to import a component into another file
+- Why importing and exporting components is important
 
-### 📦 Example Components
+### 📦 Key Concepts
 
-We practiced creating:
+#### Export Component
 
-- Gallery Component
-- Profile Component
+A component can be exported from a file so it can be used in other parts of the application.
 
-These examples helped me understand how UI is broken into small reusable parts.
+#### Import Component
 
-### 🚀 Key Idea
+A component can be imported into another file and displayed in the user interface.
 
-React helps us build apps by splitting the UI into small pieces called components. Each component can be reused and managed easily.
+### 🚀 Benefits
+
+- Keeps code organized
+- Makes components reusable
+- Improves project structure
+- Makes large applications easier to manage
 
 ### 💻 Practice
 
-I can clone the repository and try creating my own components to improve my understanding.
+I practiced creating components in separate files and importing them into the main application.
+
+### 📌 Summary
+
+React applications are built using many reusable components. Importing and exporting components allows us to share and use them throughout the application efficiently.
