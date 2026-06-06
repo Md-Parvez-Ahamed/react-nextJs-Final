@@ -1,46 +1,52 @@
-## 1.7 - JavaScript in JSX with Curly Braces
+## 1.8 - Understanding Props
 
-In this lesson, I learned how to use JavaScript inside JSX using curly braces `{}`.
+In this lesson, I learned about React Props and how they help components communicate with each other.
 
 ### 🧠 What I Learned
 
-- How to write JavaScript expressions inside JSX
-- How to display dynamic data
-- How to use variables in JSX
-- How to combine JavaScript and HTML-like markup
+- What Props are
+- How to pass Props to a component
+- How to receive Props inside a component
+- How to set default values for Props
+- How to pass JSX as Props
+- How Props can change over time
 
 ### 📦 Key Concepts
 
-#### Curly Braces `{}`
+#### What are Props?
 
-In React, curly braces allow us to insert JavaScript expressions directly into JSX.
+Props (short for Properties) are used to pass data from a parent component to a child component.
 
-Examples:
+Props make components reusable and flexible.
 
-- Variables
-- Strings
-- Numbers
-- Mathematical calculations
-- Function results
+#### Passing Props
 
-### 💻 Using Dynamic Data
-
-With curly braces, React components can display dynamic information instead of hard-coded values.
+A parent component can send information to a child component through attributes.
 
 Examples:
 
-- User names
-- Product prices
-- Current date
-- Calculated values
+- Name
+- Age
+- Image URL
+- Product Information
 
-### 🚀 Benefits
+#### Default Props
 
-- Makes UI dynamic
-- Displays real-time data
-- Reduces hard-coded content
-- Connects JavaScript with JSX easily
+Default values can be provided when a prop is not passed.
+
+This helps prevent errors and ensures components work correctly.
+
+#### Passing JSX
+
+Props can also contain JSX elements, allowing components to display custom content.
+
+### 🚀 Benefits of Props
+
+- Reusable components
+- Dynamic data sharing
+- Better code organization
+- Easier component communication
 
 ### 📌 Summary
 
-Curly braces `{}` are used to write JavaScript expressions inside JSX. They help React components display dynamic and changing data, making applications more interactive and powerful.
+Props allow React components to receive and use data from other components. They make applications more dynamic, reusable, and easier to maintain.

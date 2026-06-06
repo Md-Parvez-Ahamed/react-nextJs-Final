@@ -1,25 +1,11 @@
-const style1 = {
-  backgroundColor: "red",
-};
-export default function App() {
-  const style2 = {
-    backgroundColor: "green",
-  };
+import Avatar from "./components/Avatar";
 
-  const color = "green";
-  let style = "";
-
-  if (color === "green") {
-    style = style1;
-  } else {
-    style = style2;
-  }
-
+const App = () => {
   return (
-    <ul style={style}>
-      <li>Improve the videophone</li>
-      <li>Prepare aeronautics lectures</li>
-      <li>Work on the alcohol-fuelled engine</li>
-    </ul>
+    <div>
+      <Avatar />
+    </div>
   );
-}
+};
+
+export default App;
