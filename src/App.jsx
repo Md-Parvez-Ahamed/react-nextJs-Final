@@ -1,13 +1,11 @@
-import Gallary, { Profile } from "./components/Gallary";
-
-// Gallary are export default
-// Profile are export default
+import Gallary from "./components/Gallary";
+import Test from "./components/Test";
 
 export default function App() {
   return (
     <div>
-      <Profile />
       <Gallary />
+      <Test />
     </div>
   );
 }

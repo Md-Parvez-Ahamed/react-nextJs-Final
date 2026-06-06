@@ -1,35 +1,48 @@
-## 1.5 - Importing & Exporting Components
+## 1.6 - Basics of JSX: Writing Markup with JSX
 
-In this lesson, I learned how to import and export React components.
+In this lesson, I learned the basics of JSX and how it is used to create user interfaces in React.
 
 ### 🧠 What I Learned
 
-- How to create components in separate files
-- How to export a component
-- How to import a component into another file
-- Why importing and exporting components is important
+- What JSX is
+- Why React uses JSX
+- Differences between JSX and HTML
+- How to display information using JSX
+- How to write markup inside React components
 
 ### 📦 Key Concepts
 
-#### Export Component
+#### What is JSX?
 
-A component can be exported from a file so it can be used in other parts of the application.
+JSX stands for JavaScript XML.
 
-#### Import Component
+It allows us to write HTML-like code inside JavaScript, making React components easier to read and write.
 
-A component can be imported into another file and displayed in the user interface.
+#### JSX vs HTML
 
-### 🚀 Benefits
+JSX looks similar to HTML, but there are some differences:
 
-- Keeps code organized
-- Makes components reusable
-- Improves project structure
-- Makes large applications easier to manage
+- Use `className` instead of `class`
+- Use `camelCase` for attributes
+- JSX must return a single parent element
 
-### 💻 Practice
+### 💻 Displaying Information
 
-I practiced creating components in separate files and importing them into the main application.
+JSX allows us to display dynamic data using curly braces `{}`.
+
+Example:
+
+- Show text
+- Show variables
+- Show JavaScript expressions
+
+### 🚀 Benefits of JSX
+
+- Easy to read
+- Easy to write UI
+- Supports dynamic content
+- Combines JavaScript and markup together
 
 ### 📌 Summary
 
-React applications are built using many reusable components. Importing and exporting components allows us to share and use them throughout the application efficiently.
+JSX is a special syntax used in React to write user interfaces. It looks like HTML but provides the power of JavaScript, making it easier to build dynamic and interactive applications.
