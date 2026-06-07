@@ -1,9 +1,9 @@
-import Avatar from "./components/Avatar";
+import PackingList from "./components/PackingList";
 
 const App = () => {
   return (
     <div>
-      <Avatar />
+      <PackingList />
     </div>
   );
 };
