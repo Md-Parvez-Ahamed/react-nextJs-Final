@@ -1,118 +1,179 @@
-# React 1.10 - Rendering Lists
+# React 2.1 - Responding to Events
 
 ## Overview
 
-In this lesson, we learned how to render dynamic lists in React using JavaScript array methods such as `map()` and `filter()`. We also explored the importance of the `key` prop when rendering lists.
+In this lesson, we learned how to handle user interactions in React using event handlers. React allows components to respond to events such as button clicks, form inputs, keyboard actions, and more.
 
 ---
 
 ## Topics Covered
 
-### 1. Rendering Lists with `map()`
+### 1. Adding Event Handlers
 
-The `map()` method is used to transform an array into a list of JSX elements.
+Event handlers are functions that run when a specific event occurs.
 
 ```jsx
-const fruits = ["Apple", "Banana", "Mango"];
-
 function App() {
+  function handleClick() {
+    alert("Button clicked!");
+  }
+
+  return <button onClick={handleClick}>Click Me</button>;
+}
+```
+
+---
+
+### 2. Inline Event Handlers
+
+You can also define event handlers directly inside JSX.
+
+```jsx
+<button onClick={() => alert("Hello React!")}>Click Me</button>
+```
+
+---
+
+### 3. Reading Event Information
+
+React passes an event object to event handlers.
+
+```jsx
+function handleClick(event) {
+  console.log(event);
+  console.log(event.target);
+}
+
+<button onClick={handleClick}>Click Me</button>;
+```
+
+---
+
+### 4. Passing Event Handlers as Props
+
+Parent components can pass event handler functions to child components.
+
+#### Parent Component
+
+```jsx
+function App() {
+  function handlePlay() {
+    alert("Playing...");
+  }
+
+  return <Button onPlay={handlePlay} />;
+}
+```
+
+#### Child Component
+
+```jsx
+function Button({ onPlay }) {
+  return <button onClick={onPlay}>Play</button>;
+}
+```
+
+---
+
+### 5. Event Handler Naming Conventions
+
+React developers commonly use the following naming patterns:
+
+#### Handler Functions
+
+```jsx
+function handleClick() {}
+function handleSubmit() {}
+function handleChange() {}
+```
+
+#### Props
+
+```jsx
+<Button onClick={handleClick} />
+<Button onPlay={handlePlay} />
+<Form onSubmit={handleSubmit} />
+```
+
+Convention:
+
+- `handleSomething` → Function definition
+- `onSomething` → Prop passed to a component
+
+---
+
+### 6. Multiple Event Handlers
+
+```jsx
+function App() {
+  function handlePlay() {
+    alert("Play clicked");
+  }
+
+  function handleUpload() {
+    alert("Upload clicked");
+  }
+
   return (
-    <ul>
-      {fruits.map((fruit, index) => (
-        <li key={index}>{fruit}</li>
-      ))}
-    </ul>
+    <>
+      <button onClick={handlePlay}>Play</button>
+
+      <button onClick={handleUpload}>Upload</button>
+    </>
   );
 }
 ```
 
 ---
 
-### 2. Rendering Objects from an Array
+## Common React Events
 
-```jsx
-const people = [
-  {
-    id: 1,
-    name: "Abdus Salam",
-    profession: "Physicist",
-  },
-  {
-    id: 2,
-    name: "Marie Curie",
-    profession: "Chemist",
-  },
-];
-```
-
-```jsx
-{
-  people.map((person) => (
-    <div key={person.id}>
-      <h2>{person.name}</h2>
-      <p>{person.profession}</p>
-    </div>
-  ));
-}
-```
+| Event        | Description          |
+| ------------ | -------------------- |
+| onClick      | Mouse click          |
+| onChange     | Input value changes  |
+| onSubmit     | Form submission      |
+| onKeyDown    | Keyboard key pressed |
+| onMouseEnter | Mouse enters element |
+| onMouseLeave | Mouse leaves element |
 
 ---
 
-### 3. Filtering Data with `filter()`
+## Best Practices
+
+- Keep event handler functions descriptive.
+- Use `handleSomething` naming convention.
+- Pass handlers as props for reusable components.
+- Avoid calling functions directly inside JSX.
+
+❌ Incorrect
 
 ```jsx
-const chemists = people.filter((person) => person.profession === "Chemist");
+<button onClick={handleClick()}>Click</button>
 ```
 
----
-
-### 4. Combining `filter()` and `map()`
+✅ Correct
 
 ```jsx
-<ul>
-  {people
-    .filter((person) => person.profession === "Chemist")
-    .map((person) => (
-      <li key={person.id}>{person.name}</li>
-    ))}
-</ul>
+<button onClick={handleClick}>Click</button>
 ```
-
----
-
-## Understanding Keys
-
-React uses keys to identify which items have changed, been added, or removed.
-
-### Recommended
-
-```jsx
-key={person.id}
-```
-
-### Avoid When Possible
-
-```jsx
-key = { index };
-```
-
-Using unique IDs improves performance and prevents rendering issues.
 
 ---
 
 ## Key Takeaways
 
-- Use `map()` to render arrays as JSX.
-- Use `filter()` to select specific items.
-- Combine `filter()` and `map()` for efficient rendering.
-- Always provide a unique `key` prop.
-- Dynamic list rendering is a fundamental React skill.
+- React responds to user actions through event handlers.
+- Event handlers are attached using JSX event attributes.
+- Event objects provide details about user interactions.
+- Handlers can be passed between components using props.
+- Follow React naming conventions for cleaner code.
 
 ---
 
 ## Lesson Completed
 
-✅ Learned `map()` for rendering lists
-✅ Learned `filter()` for selecting data
-✅ Understood the purpose of React keys
-✅ Built dynamic UI from arrays
+✅ Added event handlers to JSX elements
+✅ Responded to button click events
+✅ Read event object data
+✅ Passed event handlers as props
+✅ Learned React event naming conventions
