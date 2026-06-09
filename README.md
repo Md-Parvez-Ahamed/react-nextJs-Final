@@ -1,124 +1,218 @@
-# React 2.1 - Responding to Events
+# React 2.7 - Queueing a Series of State Updates
 
 ## Overview
 
-In this lesson, we learned how to handle user interactions in React using event handlers. React allows components to respond to events such as button clicks, form inputs, keyboard actions, and more.
+In this lesson, we learned how React handles multiple state updates. React batches state updates and processes them after the event handler finishes executing. Understanding this behavior helps us write predictable and efficient state management logic.
 
 ---
 
 ## Topics Covered
 
-### 1. Adding Event Handlers
+### 1. React Batches State Updates
 
-Event handlers are functions that run when a specific event occurs.
+React waits until all code inside an event handler has finished running before processing state updates.
 
 ```jsx
-function App() {
-  function handleClick() {
-    alert("Button clicked!");
-  }
+function Counter() {
+  const [number, setNumber] = useState(0);
 
-  return <button onClick={handleClick}>Click Me</button>;
+  return (
+    <button
+      onClick={() => {
+        setNumber(number + 1);
+        setNumber(number + 1);
+        setNumber(number + 1);
+      }}
+    >
+      +3
+    </button>
+  );
 }
 ```
 
+### Result
+
+Even though `setNumber()` is called three times, the counter only increases by **1**.
+
+This happens because each call uses the same snapshot of `number`.
+
 ---
 
-### 2. Inline Event Handlers
+## State as a Snapshot
 
-You can also define event handlers directly inside JSX.
+Inside a render, state values are fixed.
 
 ```jsx
-<button onClick={() => alert("Hello React!")}>Click Me</button>
+setNumber(number + 1);
+setNumber(number + 1);
+setNumber(number + 1);
+```
+
+React interprets this as:
+
+```jsx
+setNumber(0 + 1);
+setNumber(0 + 1);
+setNumber(0 + 1);
+```
+
+Final result:
+
+```jsx
+number = 1;
 ```
 
 ---
 
-### 3. Reading Event Information
+## Using Updater Functions
 
-React passes an event object to event handlers.
+To apply multiple updates to the same state variable, use an updater function.
 
 ```jsx
-function handleClick(event) {
-  console.log(event);
-  console.log(event.target);
+function Counter() {
+  const [number, setNumber] = useState(0);
+
+  return (
+    <button
+      onClick={() => {
+        setNumber((n) => n + 1);
+        setNumber((n) => n + 1);
+        setNumber((n) => n + 1);
+      }}
+    >
+      +3
+    </button>
+  );
 }
+```
 
-<button onClick={handleClick}>Click Me</button>;
+### Result
+
+```jsx
+0 → 1 → 2 → 3
+```
+
+The counter increases by **3** as expected.
+
+---
+
+## How React Processes the Queue
+
+React stores updater functions in a queue.
+
+```jsx
+setNumber((n) => n + 1);
+setNumber((n) => n + 1);
+setNumber((n) => n + 1);
+```
+
+Processing:
+
+```text
+0 → 1
+1 → 2
+2 → 3
+```
+
+Final state:
+
+```text
+3
 ```
 
 ---
 
-### 4. Passing Event Handlers as Props
+## Mixing Direct Values and Updater Functions
 
-Parent components can pass event handler functions to child components.
-
-#### Parent Component
+Example:
 
 ```jsx
-function App() {
-  function handlePlay() {
-    alert("Playing...");
-  }
-
-  return <Button onPlay={handlePlay} />;
-}
+onClick={() => {
+  setNumber(number + 5);
+  setNumber(n => n + 1);
+}}
 ```
 
-#### Child Component
+If `number` is `0`:
+
+```text
+setNumber(5)
+setNumber(n => n + 1)
+```
+
+Result:
+
+```text
+6
+```
+
+React processes them in order.
+
+---
+
+## Why React Batches Updates
+
+Batching provides several benefits:
+
+- Improves performance
+- Reduces unnecessary re-renders
+- Keeps UI updates consistent
+- Makes applications more efficient
+
+---
+
+## Best Practices
+
+### Use updater functions when:
+
+- The next state depends on the previous state
+- Multiple updates occur in the same event handler
+
+✅ Recommended
 
 ```jsx
-function Button({ onPlay }) {
-  return <button onClick={onPlay}>Play</button>;
-}
+setCount((c) => c + 1);
+```
+
+❌ Avoid when updating multiple times
+
+```jsx
+setCount(count + 1);
 ```
 
 ---
 
-### 5. Event Handler Naming Conventions
+## Key Takeaways
 
-React developers commonly use the following naming patterns:
-
-#### Handler Functions
-
-```jsx
-function handleClick() {}
-function handleSubmit() {}
-function handleChange() {}
-```
-
-#### Props
-
-```jsx
-<Button onClick={handleClick} />
-<Button onPlay={handlePlay} />
-<Form onSubmit={handleSubmit} />
-```
-
-Convention:
-
-- `handleSomething` → Function definition
-- `onSomething` → Prop passed to a component
+- React batches state updates for better performance.
+- State values behave like snapshots during a render.
+- Multiple direct updates use the same state value.
+- Updater functions process updates sequentially.
+- Use updater functions whenever new state depends on previous state.
 
 ---
 
-### 6. Multiple Event Handlers
+## Example
 
 ```jsx
-function App() {
-  function handlePlay() {
-    alert("Play clicked");
-  }
+import { useState } from "react";
 
-  function handleUpload() {
-    alert("Upload clicked");
-  }
+export default function Counter() {
+  const [count, setCount] = useState(0);
 
   return (
     <>
-      <button onClick={handlePlay}>Play</button>
+      <h1>{count}</h1>
 
-      <button onClick={handleUpload}>Upload</button>
+      <button
+        onClick={() => {
+          setCount((c) => c + 1);
+          setCount((c) => c + 1);
+          setCount((c) => c + 1);
+        }}
+      >
+        Increase by 3
+      </button>
     </>
   );
 }
@@ -126,54 +220,10 @@ function App() {
 
 ---
 
-## Common React Events
-
-| Event        | Description          |
-| ------------ | -------------------- |
-| onClick      | Mouse click          |
-| onChange     | Input value changes  |
-| onSubmit     | Form submission      |
-| onKeyDown    | Keyboard key pressed |
-| onMouseEnter | Mouse enters element |
-| onMouseLeave | Mouse leaves element |
-
----
-
-## Best Practices
-
-- Keep event handler functions descriptive.
-- Use `handleSomething` naming convention.
-- Pass handlers as props for reusable components.
-- Avoid calling functions directly inside JSX.
-
-❌ Incorrect
-
-```jsx
-<button onClick={handleClick()}>Click</button>
-```
-
-✅ Correct
-
-```jsx
-<button onClick={handleClick}>Click</button>
-```
-
----
-
-## Key Takeaways
-
-- React responds to user actions through event handlers.
-- Event handlers are attached using JSX event attributes.
-- Event objects provide details about user interactions.
-- Handlers can be passed between components using props.
-- Follow React naming conventions for cleaner code.
-
----
-
 ## Lesson Completed
 
-✅ Added event handlers to JSX elements
-✅ Responded to button click events
-✅ Read event object data
-✅ Passed event handlers as props
-✅ Learned React event naming conventions
+✅ Learned React batching
+✅ Understood state snapshots
+✅ Used updater functions
+✅ Queued multiple state updates
+✅ Improved state management skills
