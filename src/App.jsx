@@ -1,11 +1,9 @@
-import NastedForm from "./components/NastedForm";
+import From from "./components/From";
 
 const App = () => {
   return (
     <div>
-      {/* <MovingDot /> */}
-      {/* <Form /> */}
-      <NastedForm />
+      <From />
     </div>
   );
 };
