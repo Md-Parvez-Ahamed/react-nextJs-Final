@@ -1,294 +1,261 @@
-# React 3.3 - Thinking About UI Declaratively in React
+# React 3.4 - Choosing the State Structure: Group Related State
 
 ## Overview
 
-In this lesson, we learned how to think about user interfaces declaratively in React. Instead of manually manipulating the UI, we describe different visual states and let React update the interface based on state changes.
+In this lesson, we learned how to design a better state structure in React by grouping related state variables together. A well-structured state makes components easier to understand, maintain, and update.
 
-We also learned how to analyze UI states, minimize unnecessary state variables, and connect event handlers to trigger state changes.
-
----
-
-## Topics Covered
-
-### 1. Declarative UI Thinking
-
-React encourages developers to describe **what the UI should look like** for a given state.
-
-Instead of:
-
-```javascript
-if (success) {
-  showSuccessMessage();
-  hideForm();
-}
-```
-
-We write:
-
-```jsx
-{
-  isSubmitted ? <SuccessMessage /> : <Form />;
-}
-```
-
-React automatically updates the UI whenever state changes.
+React recommends organizing state in a way that avoids duplication, contradictions, and unnecessary complexity.
 
 ---
 
-## 2. Identify Visual States
+## Why State Structure Matters
 
-Before writing code, analyze all possible UI states.
+Poorly structured state can lead to:
 
-Example: Search Component
+- More code
+- Difficult updates
+- Inconsistent UI
+- Bugs caused by duplicated data
 
-### Possible States
-
-- Empty input
-- User typing
-- Loading
-- Success
-- Error
-
-Visual Flow:
-
-```text
-Empty
-  ↓
-Typing
-  ↓
-Loading
-  ↓
-Success / Error
-```
-
-Each visual state should be represented by React state variables.
+A good state structure makes state updates predictable and easier to manage.
 
 ---
 
-## 3. Determine the Minimal State
+## 1. Group Related State
 
-Avoid storing unnecessary information.
+If two or more state variables always change together, consider combining them into a single state object.
 
-❌ Bad Example
+### Separate State Variables
 
 ```jsx
-const [firstName, setFirstName] = useState("");
-const [lastName, setLastName] = useState("");
-const [fullName, setFullName] = useState("");
+const [x, setX] = useState(0);
+const [y, setY] = useState(0);
 ```
 
-Because:
+Updating both values requires multiple state updates.
+
+---
+
+### Grouped State
 
 ```jsx
-fullName = firstName + " " + lastName;
+const [position, setPosition] = useState({
+  x: 0,
+  y: 0,
+});
 ```
 
-can be calculated.
+Now both values belong to the same object.
 
-✅ Better
-
-```jsx
-const [firstName, setFirstName] = useState("");
-const [lastName, setLastName] = useState("");
-```
+Updating:
 
 ```jsx
-const fullName = firstName + " " + lastName;
+setPosition({
+  x: 100,
+  y: 200,
+});
 ```
 
 ---
 
-## 4. Reacting to User Input
-
-Use state to store user input.
-
-```jsx
-const [text, setText] = useState("");
-```
-
-```jsx
-<input value={text} onChange={(e) => setText(e.target.value)} />
-```
-
-React updates the UI automatically when the state changes.
-
----
-
-## 5. Connecting Event Handlers
-
-Event handlers trigger state updates.
-
-```jsx
-function handleClick() {
-  setCount(count + 1);
-}
-```
-
-```jsx
-<button onClick={handleClick}>Increment</button>
-```
-
-Flow:
-
-```text
-User Action
-    ↓
-Event Handler
-    ↓
-State Update
-    ↓
-React Re-render
-    ↓
-Updated UI
-```
-
----
-
-## 6. Conditional Rendering Based on State
-
-Example:
-
-```jsx
-const [isLoggedIn, setIsLoggedIn] = useState(false);
-```
-
-```jsx
-return (
-  <>
-    {isLoggedIn ? (
-      <h1>Welcome Back!</h1>
-    ) : (
-      <button onClick={() => setIsLoggedIn(true)}>Login</button>
-    )}
-  </>
-);
-```
-
-The UI changes automatically when state changes.
-
----
-
-## 7. Example: Form Submission
+## Example: Moving a Dot
 
 ```jsx
 import { useState } from "react";
 
-export default function Form() {
-  const [isSubmitted, setIsSubmitted] = useState(false);
-
-  function handleSubmit(e) {
-    e.preventDefault();
-    setIsSubmitted(true);
-  }
-
-  if (isSubmitted) {
-    return <h1>Thank you!</h1>;
-  }
+export default function MovingDot() {
+  const [position, setPosition] = useState({
+    x: 0,
+    y: 0,
+  });
 
   return (
-    <form onSubmit={handleSubmit}>
-      <button type="submit">Submit</button>
-    </form>
+    <div
+      onPointerMove={(e) => {
+        setPosition({
+          x: e.clientX,
+          y: e.clientY,
+        });
+      }}
+    >
+      <div
+        style={{
+          transform: `translate(${position.x}px, ${position.y}px)`,
+        }}
+      />
+    </div>
   );
 }
 ```
 
-Visual States:
+The `x` and `y` coordinates are related, so storing them together makes sense.
 
-```text
-Form Visible
-      ↓
-User Submits
-      ↓
-Thank You Message
+---
+
+## 2. When to Group State
+
+### Good Candidates
+
+Related data that:
+
+- Changes together
+- Represents one concept
+- Belongs to the same entity
+
+Example:
+
+```jsx
+const [person, setPerson] = useState({
+  firstName: "",
+  lastName: "",
+  email: "",
+});
+```
+
+All fields describe a single person.
+
+---
+
+## 3. When Not to Group State
+
+If values are unrelated, keep them separate.
+
+```jsx
+const [theme, setTheme] = useState("light");
+const [count, setCount] = useState(0);
+```
+
+These represent different concerns and do not need to be grouped.
+
+---
+
+## 4. Updating Grouped State
+
+Because React state is immutable, use the spread operator.
+
+```jsx
+setPerson({
+  ...person,
+  firstName: "John",
+});
+```
+
+React creates a new object instead of modifying the existing one.
+
+---
+
+## 5. Benefits of Grouping Related State
+
+### Better Organization
+
+```jsx
+person.firstName;
+person.lastName;
+person.email;
+```
+
+instead of:
+
+```jsx
+firstName;
+lastName;
+email;
 ```
 
 ---
 
-## 8. State Structure Guidelines
-
-A good state structure should:
-
-- Avoid redundant state
-- Avoid duplicate data
-- Avoid contradictory state
-- Keep state minimal
-- Be easy to update
-
-Example:
-
-❌ Bad
+### Easier Updates
 
 ```jsx
-const [isLoading, setIsLoading] = useState(false);
-const [isLoaded, setIsLoaded] = useState(false);
+setPerson({
+  ...person,
+  email: "john@example.com",
+});
 ```
 
-Possible contradiction:
+---
+
+### Improved Readability
+
+State reflects the real-world structure of your data.
+
+---
+
+## Avoid Contradictory State
+
+❌ Bad Example
 
 ```jsx
-isLoading = true;
-isLoaded = true;
+const [isSending, setIsSending] = useState(false);
+const [isSent, setIsSent] = useState(false);
 ```
+
+Possible invalid state:
+
+```text
+isSending = true
+isSent = true
+```
+
+---
 
 ✅ Better
 
 ```jsx
-const [status, setStatus] = useState("idle");
+const [status, setStatus] = useState("typing");
 ```
 
 Possible values:
 
 ```text
-idle
-loading
-success
-error
+typing
+sending
+sent
 ```
+
+This prevents impossible combinations.
 
 ---
 
 ## Best Practices
 
-✅ Think about UI states before coding
+✅ Group related state variables
 
-✅ Keep state minimal
+✅ Keep unrelated state separate
 
-✅ Derive values instead of storing them
+✅ Use objects for related data
 
-✅ Use event handlers to update state
+✅ Update state immutably
 
-✅ Let React control UI rendering
+✅ Structure state to match your UI
 
-❌ Don't manually manipulate the DOM
+❌ Don't duplicate state
 
-❌ Don't store calculated values unnecessarily
+❌ Don't create contradictory state
 
-❌ Don't create duplicate state variables
+❌ Don't overcomplicate state structures
 
 ---
 
 ## Key Takeaways
 
-- React is declarative, not imperative.
-- UI should be driven by state.
-- Analyze all visual states before coding.
-- Keep state minimal and avoid redundancy.
-- Event handlers trigger state updates.
-- React automatically re-renders the UI when state changes.
+- Related state should be grouped together.
+- Objects are useful for storing related values.
+- Grouping improves readability and maintainability.
+- Use the spread operator when updating object state.
+- Keep unrelated state separate.
+- Design state to reflect real-world relationships.
 
 ---
 
 ## Lesson Completed
 
-✅ Learned declarative UI thinking
+✅ Learned how to group related state
 
-✅ Analyzed visual states
+✅ Improved state organization
 
-✅ Finalized React state structure
+✅ Used object-based state structures
 
-✅ Connected event handlers
+✅ Avoided contradictory state
 
-✅ Built responsive UI using state
-
-✅ Reduced unnecessary state variables
+✅ Followed React state design principles

@@ -1,9 +1,9 @@
-import From from "./components/From";
+import Pointer from "./components/Pointer";
 
 const App = () => {
   return (
     <div>
-      <From />
+      <Pointer />
     </div>
   );
 };
