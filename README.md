@@ -1,96 +1,66 @@
-# React 3.12 - Extracting State Logic into a Reducer
+# React 3.13 - Three Steps to Consolidate State Logic with a Reducer
 
 ## Overview
 
-In this lesson, we learned why and when to move complex state logic from `useState` to `useReducer`.
+In this lesson, we learned how to move state update logic from `useState` into a `reducer` using `useReducer`.
 
-As applications grow, managing multiple state updates using several `useState` hooks can become difficult. React provides the `useReducer` Hook to organize state transitions in a single place and make components easier to maintain.
+As components become more complex, event handlers often contain a lot of state update logic. Reducers help centralize that logic, making components easier to read, maintain, and scale.
 
 ---
 
-## Why useReducer?
+## What is a Reducer?
 
-Consider a task management application:
+A reducer is a function that receives:
 
-- Add a task
-- Edit a task
-- Delete a task
-- Toggle task completion
+1. The current state
+2. An action object
 
-Using multiple state update functions can quickly become messy.
-
-Example with `useState`:
+and returns the next state.
 
 ```jsx
-function handleAddTask(task) {
-  setTasks([...tasks, task]);
-}
-
-function handleDeleteTask(taskId) {
-  setTasks(tasks.filter((task) => task.id !== taskId));
-}
-
-function handleEditTask(updatedTask) {
-  setTasks(
-    tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
-  );
+function reducer(state, action) {
+  // return new state
 }
 ```
 
-As the application grows, state logic becomes scattered throughout the component.
+Reducer functions must be:
+
+- Pure functions
+- Predictable
+- Free of side effects
+- Immutable
 
 ---
 
-## The Idea Behind Reducers
+## The Three Steps
 
-Reducers centralize all state update logic into one function.
+### Step 1: Move State Logic into a Reducer
 
-Instead of:
-
-```jsx
-setTasks(...)
-setTasks(...)
-setTasks(...)
-```
-
-We dispatch actions:
+Before:
 
 ```jsx
-dispatch({
-  type: "added",
-  task: newTask,
-});
+function handleAddTask(text) {
+  setTasks([
+    ...tasks,
+    {
+      id: nextId++,
+      text,
+      done: false,
+    },
+  ]);
+}
+
+function handleDeleteTask(id) {
+  setTasks(tasks.filter((task) => task.id !== id));
+}
 ```
 
-The reducer decides how state should change.
-
----
-
-## Initial State
-
-```jsx
-const initialTasks = [
-  {
-    id: 1,
-    text: "Learn React",
-    done: false,
-  },
-  {
-    id: 2,
-    text: "Practice useReducer",
-    done: false,
-  },
-];
-```
-
----
-
-## Reducer Function
+After:
 
 ```jsx
 function tasksReducer(tasks, action) {
   switch (action.type) {
-    case "added": {
+    case "added":
       return [
         ...tasks,
         {
@@ -99,45 +69,59 @@ function tasksReducer(tasks, action) {
           done: false,
         },
       ];
-    }
 
-    case "changed": {
-      return tasks.map((task) =>
-        task.id === action.task.id ? action.task : task,
-      );
-    }
-
-    case "deleted": {
+    case "deleted":
       return tasks.filter((task) => task.id !== action.id);
-    }
 
-    default: {
+    default:
       throw Error("Unknown action: " + action.type);
-    }
   }
 }
 ```
 
+The reducer now contains all state update logic.
+
 ---
 
-## Using useReducer
+## Step 2: Replace useState with useReducer
+
+Before:
 
 ```jsx
-import { useReducer } from "react";
+const [tasks, setTasks] = useState(initialTasks);
+```
 
+After:
+
+```jsx
 const [tasks, dispatch] = useReducer(tasksReducer, initialTasks);
 ```
 
 `useReducer` returns:
 
-- Current state (`tasks`)
+- State (`tasks`)
 - Dispatch function (`dispatch`)
 
 ---
 
-## Dispatching Actions
+## Step 3: Dispatch Actions from Event Handlers
 
-### Add Task
+Before:
+
+```jsx
+setTasks(tasks.filter((task) => task.id !== id));
+```
+
+After:
+
+```jsx
+dispatch({
+  type: "deleted",
+  id: id,
+});
+```
+
+Another example:
 
 ```jsx
 dispatch({
@@ -147,33 +131,44 @@ dispatch({
 });
 ```
 
+Event handlers now describe **what happened** rather than **how state changes**.
+
 ---
 
-### Update Task
+## Reducer Example
 
 ```jsx
-dispatch({
-  type: "changed",
-  task: updatedTask,
-});
+function tasksReducer(tasks, action) {
+  switch (action.type) {
+    case "added":
+      return [
+        ...tasks,
+        {
+          id: action.id,
+          text: action.text,
+          done: false,
+        },
+      ];
+
+    case "changed":
+      return tasks.map((task) =>
+        task.id === action.task.id ? action.task : task,
+      );
+
+    case "deleted":
+      return tasks.filter((task) => task.id !== action.id);
+
+    default:
+      throw Error("Unknown action: " + action.type);
+  }
+}
 ```
 
 ---
 
-### Delete Task
+## Action Objects
 
-```jsx
-dispatch({
-  type: "deleted",
-  id: taskId,
-});
-```
-
----
-
-## Action Structure
-
-Actions are plain JavaScript objects.
+Actions are plain JavaScript objects describing an event.
 
 Example:
 
@@ -181,114 +176,113 @@ Example:
 {
   type: "added",
   id: 3,
-  text: "Learn Reducer"
+  text: "Learn useReducer"
 }
 ```
 
-The `type` field describes what happened.
+The `type` field is required.
 
----
+Common action types:
 
-## Benefits of useReducer
-
-### Centralized Logic
-
-All state updates live in one place.
-
-### Better Readability
-
-Components become easier to understand.
-
-### Easier Debugging
-
-State changes follow predictable actions.
-
-### Scalable Architecture
-
-Perfect for large applications with complex state.
-
----
-
-## When to Use useReducer
-
-Use `useReducer` when:
-
-- State update logic becomes complex.
-- Multiple state updates depend on each other.
-- The component contains many event handlers.
-- You want centralized state management.
-
-Use `useState` when:
-
-- State is simple.
-- Updates are straightforward.
-
----
-
-## useState vs useReducer
-
-| Feature                   | useState | useReducer |
-| ------------------------- | -------- | ---------- |
-| Simple state              | ✅       | ✅         |
-| Complex state logic       | ❌       | ✅         |
-| Centralized updates       | ❌       | ✅         |
-| Scalability               | Medium   | High       |
-| Readability in large apps | Medium   | High       |
+- `added`
+- `changed`
+- `deleted`
+- `updated`
+- `reset`
 
 ---
 
 ## Data Flow
 
 ```text
-User Action
-      ↓
+User Event
+    ↓
 dispatch(action)
-      ↓
-Reducer Function
-      ↓
-New State Returned
-      ↓
-React Re-renders UI
+    ↓
+Reducer
+    ↓
+New State
+    ↓
+React Re-render
 ```
 
 ---
 
-## Example Project Structure
+## Why Use Reducers?
 
-```text
-src/
-│
-├── App.jsx
-├── TaskApp.jsx
-├── AddTask.jsx
-├── TaskList.jsx
-├── Task.jsx
-└── tasksReducer.js
+### Centralized Logic
+
+All state transitions live in one place.
+
+### Cleaner Components
+
+Components focus on rendering UI.
+
+### Easier Debugging
+
+Every state change is triggered by an action.
+
+### Better Scalability
+
+Large applications become easier to manage.
+
+---
+
+## useState vs useReducer
+
+| Feature           | useState | useReducer |
+| ----------------- | -------- | ---------- |
+| Simple state      | ✅       | ✅         |
+| Complex updates   | ❌       | ✅         |
+| Centralized logic | ❌       | ✅         |
+| Scalability       | Medium   | High       |
+
+---
+
+## Best Practices
+
+✅ Keep reducers pure
+
+✅ Return new state objects
+
+✅ Use descriptive action names
+
+✅ Use `switch` statements for actions
+
+❌ Never mutate state
+
+```jsx
+tasks.push(newTask);
+return tasks;
 ```
 
-Moving reducer logic into a separate file keeps components clean.
+✅ Correct:
+
+```jsx
+return [...tasks, newTask];
+```
 
 ---
 
 ## Key Takeaways
 
-- `useReducer` helps manage complex state.
-- Reducers centralize update logic.
+- Reducers centralize state logic.
+- `useReducer` replaces complex `useState` logic.
 - Actions describe what happened.
 - Dispatch sends actions to the reducer.
-- Reducers return a new state.
-- `useReducer` improves scalability and maintainability.
+- Reducers return the next state.
+- Reducers make large applications easier to maintain.
 
 ---
 
 ## Lesson Completed
 
-✅ Introduced `useReducer`
+✅ Learned what a reducer is
 
-✅ Extracted state logic into a reducer
+✅ Moved state logic into a reducer
 
-✅ Learned actions and dispatch
+✅ Replaced `useState` with `useReducer`
 
-✅ Centralized state updates
+✅ Dispatched actions from event handlers
 
-✅ Built a scalable state management pattern
+✅ Built scalable state management patterns
