@@ -1,261 +1,294 @@
-# React 3.4 - Choosing the State Structure: Group Related State
+# React 3.12 - Extracting State Logic into a Reducer
 
 ## Overview
 
-In this lesson, we learned how to design a better state structure in React by grouping related state variables together. A well-structured state makes components easier to understand, maintain, and update.
+In this lesson, we learned why and when to move complex state logic from `useState` to `useReducer`.
 
-React recommends organizing state in a way that avoids duplication, contradictions, and unnecessary complexity.
-
----
-
-## Why State Structure Matters
-
-Poorly structured state can lead to:
-
-- More code
-- Difficult updates
-- Inconsistent UI
-- Bugs caused by duplicated data
-
-A good state structure makes state updates predictable and easier to manage.
+As applications grow, managing multiple state updates using several `useState` hooks can become difficult. React provides the `useReducer` Hook to organize state transitions in a single place and make components easier to maintain.
 
 ---
 
-## 1. Group Related State
+## Why useReducer?
 
-If two or more state variables always change together, consider combining them into a single state object.
+Consider a task management application:
 
-### Separate State Variables
+- Add a task
+- Edit a task
+- Delete a task
+- Toggle task completion
 
-```jsx
-const [x, setX] = useState(0);
-const [y, setY] = useState(0);
-```
+Using multiple state update functions can quickly become messy.
 
-Updating both values requires multiple state updates.
-
----
-
-### Grouped State
+Example with `useState`:
 
 ```jsx
-const [position, setPosition] = useState({
-  x: 0,
-  y: 0,
-});
-```
+function handleAddTask(task) {
+  setTasks([...tasks, task]);
+}
 
-Now both values belong to the same object.
+function handleDeleteTask(taskId) {
+  setTasks(tasks.filter((task) => task.id !== taskId));
+}
 
-Updating:
-
-```jsx
-setPosition({
-  x: 100,
-  y: 200,
-});
-```
-
----
-
-## Example: Moving a Dot
-
-```jsx
-import { useState } from "react";
-
-export default function MovingDot() {
-  const [position, setPosition] = useState({
-    x: 0,
-    y: 0,
-  });
-
-  return (
-    <div
-      onPointerMove={(e) => {
-        setPosition({
-          x: e.clientX,
-          y: e.clientY,
-        });
-      }}
-    >
-      <div
-        style={{
-          transform: `translate(${position.x}px, ${position.y}px)`,
-        }}
-      />
-    </div>
+function handleEditTask(updatedTask) {
+  setTasks(
+    tasks.map((task) => (task.id === updatedTask.id ? updatedTask : task)),
   );
 }
 ```
 
-The `x` and `y` coordinates are related, so storing them together makes sense.
+As the application grows, state logic becomes scattered throughout the component.
 
 ---
 
-## 2. When to Group State
+## The Idea Behind Reducers
 
-### Good Candidates
+Reducers centralize all state update logic into one function.
 
-Related data that:
+Instead of:
 
-- Changes together
-- Represents one concept
-- Belongs to the same entity
+```jsx
+setTasks(...)
+setTasks(...)
+setTasks(...)
+```
+
+We dispatch actions:
+
+```jsx
+dispatch({
+  type: "added",
+  task: newTask,
+});
+```
+
+The reducer decides how state should change.
+
+---
+
+## Initial State
+
+```jsx
+const initialTasks = [
+  {
+    id: 1,
+    text: "Learn React",
+    done: false,
+  },
+  {
+    id: 2,
+    text: "Practice useReducer",
+    done: false,
+  },
+];
+```
+
+---
+
+## Reducer Function
+
+```jsx
+function tasksReducer(tasks, action) {
+  switch (action.type) {
+    case "added": {
+      return [
+        ...tasks,
+        {
+          id: action.id,
+          text: action.text,
+          done: false,
+        },
+      ];
+    }
+
+    case "changed": {
+      return tasks.map((task) =>
+        task.id === action.task.id ? action.task : task,
+      );
+    }
+
+    case "deleted": {
+      return tasks.filter((task) => task.id !== action.id);
+    }
+
+    default: {
+      throw Error("Unknown action: " + action.type);
+    }
+  }
+}
+```
+
+---
+
+## Using useReducer
+
+```jsx
+import { useReducer } from "react";
+
+const [tasks, dispatch] = useReducer(tasksReducer, initialTasks);
+```
+
+`useReducer` returns:
+
+- Current state (`tasks`)
+- Dispatch function (`dispatch`)
+
+---
+
+## Dispatching Actions
+
+### Add Task
+
+```jsx
+dispatch({
+  type: "added",
+  id: nextId++,
+  text: text,
+});
+```
+
+---
+
+### Update Task
+
+```jsx
+dispatch({
+  type: "changed",
+  task: updatedTask,
+});
+```
+
+---
+
+### Delete Task
+
+```jsx
+dispatch({
+  type: "deleted",
+  id: taskId,
+});
+```
+
+---
+
+## Action Structure
+
+Actions are plain JavaScript objects.
 
 Example:
 
 ```jsx
-const [person, setPerson] = useState({
-  firstName: "",
-  lastName: "",
-  email: "",
-});
+{
+  type: "added",
+  id: 3,
+  text: "Learn Reducer"
+}
 ```
 
-All fields describe a single person.
+The `type` field describes what happened.
 
 ---
 
-## 3. When Not to Group State
+## Benefits of useReducer
 
-If values are unrelated, keep them separate.
+### Centralized Logic
 
-```jsx
-const [theme, setTheme] = useState("light");
-const [count, setCount] = useState(0);
-```
+All state updates live in one place.
 
-These represent different concerns and do not need to be grouped.
+### Better Readability
 
----
+Components become easier to understand.
 
-## 4. Updating Grouped State
+### Easier Debugging
 
-Because React state is immutable, use the spread operator.
+State changes follow predictable actions.
 
-```jsx
-setPerson({
-  ...person,
-  firstName: "John",
-});
-```
+### Scalable Architecture
 
-React creates a new object instead of modifying the existing one.
+Perfect for large applications with complex state.
 
 ---
 
-## 5. Benefits of Grouping Related State
+## When to Use useReducer
 
-### Better Organization
+Use `useReducer` when:
 
-```jsx
-person.firstName;
-person.lastName;
-person.email;
-```
+- State update logic becomes complex.
+- Multiple state updates depend on each other.
+- The component contains many event handlers.
+- You want centralized state management.
 
-instead of:
+Use `useState` when:
 
-```jsx
-firstName;
-lastName;
-email;
-```
+- State is simple.
+- Updates are straightforward.
 
 ---
 
-### Easier Updates
+## useState vs useReducer
 
-```jsx
-setPerson({
-  ...person,
-  email: "john@example.com",
-});
-```
-
----
-
-### Improved Readability
-
-State reflects the real-world structure of your data.
+| Feature                   | useState | useReducer |
+| ------------------------- | -------- | ---------- |
+| Simple state              | ✅       | ✅         |
+| Complex state logic       | ❌       | ✅         |
+| Centralized updates       | ❌       | ✅         |
+| Scalability               | Medium   | High       |
+| Readability in large apps | Medium   | High       |
 
 ---
 
-## Avoid Contradictory State
-
-❌ Bad Example
-
-```jsx
-const [isSending, setIsSending] = useState(false);
-const [isSent, setIsSent] = useState(false);
-```
-
-Possible invalid state:
+## Data Flow
 
 ```text
-isSending = true
-isSent = true
+User Action
+      ↓
+dispatch(action)
+      ↓
+Reducer Function
+      ↓
+New State Returned
+      ↓
+React Re-renders UI
 ```
 
 ---
 
-✅ Better
-
-```jsx
-const [status, setStatus] = useState("typing");
-```
-
-Possible values:
+## Example Project Structure
 
 ```text
-typing
-sending
-sent
+src/
+│
+├── App.jsx
+├── TaskApp.jsx
+├── AddTask.jsx
+├── TaskList.jsx
+├── Task.jsx
+└── tasksReducer.js
 ```
 
-This prevents impossible combinations.
-
----
-
-## Best Practices
-
-✅ Group related state variables
-
-✅ Keep unrelated state separate
-
-✅ Use objects for related data
-
-✅ Update state immutably
-
-✅ Structure state to match your UI
-
-❌ Don't duplicate state
-
-❌ Don't create contradictory state
-
-❌ Don't overcomplicate state structures
+Moving reducer logic into a separate file keeps components clean.
 
 ---
 
 ## Key Takeaways
 
-- Related state should be grouped together.
-- Objects are useful for storing related values.
-- Grouping improves readability and maintainability.
-- Use the spread operator when updating object state.
-- Keep unrelated state separate.
-- Design state to reflect real-world relationships.
+- `useReducer` helps manage complex state.
+- Reducers centralize update logic.
+- Actions describe what happened.
+- Dispatch sends actions to the reducer.
+- Reducers return a new state.
+- `useReducer` improves scalability and maintainability.
 
 ---
 
 ## Lesson Completed
 
-✅ Learned how to group related state
+✅ Introduced `useReducer`
 
-✅ Improved state organization
+✅ Extracted state logic into a reducer
 
-✅ Used object-based state structures
+✅ Learned actions and dispatch
 
-✅ Avoided contradictory state
+✅ Centralized state updates
 
-✅ Followed React state design principles
+✅ Built a scalable state management pattern
